@@ -3,7 +3,6 @@
 # Housekeeping ------------------------------------------------------------
 
 library(interp)
-library(R.matlab)
 library(plotly)
 library(htmlwidgets)
 library(tidyverse)
@@ -36,10 +35,6 @@ cal07 <- read_csv("data/calibration_data.csv", col_types = "ddddccc") %>%
            Pressure_kgf_cm2 = pressure_kgf_cm2,
            C = conductivity)
 
-# Read in Matlab benchmark
-# /Users/ben/Dropbox/9North/Calibration/2007/TSCsurface.m
-surfdat <- readMat("../Calibration/2007/surfdat.mat")
-
 # R version ---------------------------------------------------------------
 
 # Keep only the rows that are fitted
@@ -69,15 +64,13 @@ cal07_no_dup <- cal07_no_dup %>%
 
 # Every surface in this project must be evaluated on an explicitly specified
 # grid. interp()'s default is 40x40 spanning whatever data it was handed, which
-# is neither comparable to the Matlab benchmark's 20x20 nor shared with the 2000
-# Juan de Fuca surface -- and two surfaces cannot be subtracted node for node
-# unless they sit on the same grid.
+# is not shared between calibrations -- and two surfaces cannot be subtracted
+# node for node unless they sit on the same grid.
 #
-# The grid of record is the one the Matlab surface already uses: 20x20 over
-# T 202-395.5 C and S 100-1500 mmol/kg. Taking it from surfdat.mat rather than
-# restating the numbers keeps the benchmark comparison exact by construction.
-T_grid <- sort(unique(as.vector(surfdat$Tdat)))
-S_grid <- sort(unique(as.vector(surfdat$Sdat)))
+# The grid of record is 20x20 over T 202-395.5 C and S 100-1500 mmol/kg, the same
+# nodes the original Matlab surface used (TSCsurface.m).
+T_grid <- seq(202, 395.5, length.out = 20)
+S_grid <- seq(100, 1500, length.out = 20)
 
 # Interpolation
 R_surfdat <- interp(x = cal07_no_dup$Temperature_C,
@@ -97,19 +90,6 @@ R_surfdat$S_grid <- matrix(data = R_surfdat$y,
                            nrow = length(R_surfdat$x), ncol = length(R_surfdat$y), 
                            byrow = TRUE)
 
-# Compare against the Matlab benchmark, node for node
-# Both surfaces are now on the same grid, so this is a like-for-like difference.
-# NOTE: interp() defaults to linear interpolation while TSCsurface.m uses
-#       griddata(...,'cubic'), so a residual here is expected and is a *method*
-#       difference, not a data one -- the inputs now agree to mmall.csv's rounding.
-R_vs_matlab <- R_surfdat$z - t(surfdat$Cdat)
-message(sprintf(
-    "R vs Matlab on the shared %dx%d grid: %d of %d nodes finite in both, max |dC| = %.4f, RMS = %.4f",
-    length(T_grid), length(S_grid),
-    sum(is.finite(R_vs_matlab)), length(R_vs_matlab),
-    max(abs(R_vs_matlab), na.rm = TRUE),
-    sqrt(mean(R_vs_matlab^2, na.rm = TRUE))))
-
 # Visualize the surface
 p <- plot_ly(x = R_surfdat$T_grid, 
         y = R_surfdat$S_grid, 
@@ -123,21 +103,6 @@ p <- plot_ly(x = R_surfdat$T_grid,
               marker = list(size = 5, color = "red", symbol = 104))
 
 htmlwidgets::saveWidget(as_widget(p), "Calibration_Surface_2007.html")
-
-# Matlab Benchmark --------------------------------------------------------
-
-# Visualize the surface
-plot_ly(x = surfdat$Tdat, 
-        y = surfdat$Sdat, 
-        z = surfdat$Cdat, 
-        type = "surface") %>% 
-    add_trace(x = cal07_no_dup$Temperature_C,
-              y = cal07_no_dup$NaCl_mmol_kg,
-              z = cal07_no_dup$C,
-              mode = "markers",
-              type = "scatter3d", 
-              marker = list(size = 5, color = "red", symbol = 104))
-
 
 # Next Steps --------------------------------------------------------------
 

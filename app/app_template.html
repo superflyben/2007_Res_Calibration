@@ -73,12 +73,12 @@ probe's voltage channel; NaCl is in mmol/kg.</p>
 <div class="grid">
   <div class="card">
     <h3>2007 bench run</h3>
-    <p>Six isotherms, 34 points. Fitted in R with <code>interp::interp</code>.</p>
+    <p>Six isotherms, 34 points. Straight-line interpolation between neighbouring points.</p>
     <div id="p07" class="plot"></div>
   </div>
   <div class="card">
     <h3>2000 Juan de Fuca</h3>
-    <p>Five isohalines, 20 points. Fitted in MATLAB, spline along T then <code>griddata</code>.</p>
+    <p>Five isohalines, 20 points. Spline along temperature, then straight lines across salt.</p>
     <div id="p00" class="plot"></div>
   </div>
 </div>
@@ -127,13 +127,22 @@ readings against discrete fluid samples, not from the comparison above.</p>
 <div id="convWarn" class="warn"></div>
 
 <h2>Method</h2>
-<p class="note">Each surface is fitted the way its own data warrants rather than both being
-forced through one algorithm. The 2000 experiment sampled four temperatures per isohaline across
-a conductivity curve that plateaus near 300&nbsp;°C and falls away sharply above 350&nbsp;°C;
-interpolating those raw points directly underestimates conductivity through the plateau by
-12–28%, so the original spline pre-pass along temperature is reused. Both surfaces return no
-value outside the convex hull of their own measurements, so every node compared above stands on
-real data.</p>
+<p class="note">Both surfaces are fitted from one table of points,
+<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/data/calibration_data.csv">calibration_data.csv</a>
+(<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/data/README.md">column guide</a>).</p>
+<p class="note"><strong>2007</strong>
+(<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/1_Read_Calibration_Data.R">code</a>): the points are joined into triangles, and
+conductivity is read off the flat face of each triangle (<code>interp::interp</code> in R).</p>
+<p class="note"><strong>2000</strong>
+(<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/2_Read_2000_Calibration_Data.R">code</a>): a cubic spline is run along temperature at
+each of the five salt concentrations, then straight lines join neighbouring concentrations. The
+spline is needed because conductivity plateaus near 300&nbsp;°C and falls away sharply above
+350&nbsp;°C, and only four temperatures were sampled; straight lines there underestimate
+conductivity by 12–28%.</p>
+<p class="note">Neither surface extends beyond its own points. Filled markers are measurements.
+Open markers are points used in the fit but not measured directly: six in the 2000 set
+interpolated from surrounding data, five in the 2007 set corrected from a higher pressure, and one
+in the 2007 set reconstructed to replace a bad reading.</p>
 
 <script>
 const DATA = /*__DATA__*/;
@@ -163,7 +172,9 @@ function pointTrace(p) {
   return {
     type: "scatter3d", mode: "markers",
     x: p.t, y: p.s, z: p.c,
-    marker: {size: 2.6, color: "#8a3324"}, name: "measured", hoverinfo: "skip"
+    marker: {size: p.derived.map(d => d ? 7 : 4), color: "#8a3324",
+             symbol: p.derived.map(d => d ? "circle-open" : "circle")},
+    name: "points", hoverinfo: "skip"
   };
 }
 

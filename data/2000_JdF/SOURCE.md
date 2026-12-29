@@ -6,7 +6,7 @@ Juan de Fuca deployments, 20 points total. Fourteen are measurements. The other 
 data, as stated in the caption of Fig. 4 in the paper cited below.
 
 The same points are in `../calibration_data.csv`, which is the table to use. These
-files stay because `matlab/Build_2000_Surface.m` reads them.
+files are the originals, kept for reference; `matlab/Build_2000_Surface.m` reads them.
 
 Columns are unlabelled in the original files:
 
@@ -27,5 +27,5 @@ Copied verbatim from `Udub/Modeling/3rdTSfit/`, where they are consumed by
 `TSfit3.m` via `readlarson.m`. `TSfit3.m` builds its surface by spline-interpolating
 each isohaline along temperature (`interpmmlarson.m`, 10000 points) and then gridding
 with `gridfit` at 200x200.
-This project rebuilds that surface with the same spline step but grids it with
-`griddata`; see `matlab/Build_2000_Surface.m`.
+This project uses the same spline step, then straight lines between isohalines; see
+`2_Read_2000_Calibration_Data.R`.

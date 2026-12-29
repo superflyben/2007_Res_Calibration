@@ -47,8 +47,8 @@ fine07 <- interp(x = cal07_no_dup$Temperature_C,
                  yo = seq(s_rng[1] + s_eps, s_rng[2] - s_eps, length.out = n_fine),
                  extrap = FALSE)
 
-# The 2000 surface is already dense from Matlab (200x200 over its own range);
-# subsample rather than refit, so the page shows the surface Matlab produced.
+# The 2000 surface is already dense from script 2 (200x200 over its own range), so
+# subsample it rather than refit.
 i_sub <- round(seq(1, length(T_nat_00), length.out = n_fine))
 j_sub <- round(seq(1, length(S_nat_00), length.out = n_fine))
 
@@ -116,6 +116,12 @@ below <- overlap & (row(z07) <= max(which(T_grid <= T_MARK)))
 headline <- list(band_summary(overlap, "All overlapping nodes"),
                  band_summary(below, sprintf("T \u2264 %d \u00b0C", T_MARK)))
 
+# Points that went into a fit without being measured: interpolated, corrected or
+# reconstructed. The page draws them differently.
+not_measured <- function(comment) {
+    str_detect(coalesce(comment, ""), "^(CALCULATED|reconstructed)")
+}
+
 # Assemble ----------------------------------------------------------------
 
 payload <- list(
@@ -125,10 +131,12 @@ payload <- list(
     dev = surface_payload(T_grid, S_grid, deviation_pct),
     p07 = list(t = cal07_no_dup$Temperature_C,
                s = cal07_no_dup$NaCl_mmol_kg,
-               c = cal07_no_dup$C),
+               c = cal07_no_dup$C,
+               derived = not_measured(cal07_no_dup$comment)),
     p00 = list(t = cal00$Temperature_C,
                s = cal00$NaCl_mmol_kg,
-               c = cal00$C),
+               c = cal00$C,
+               derived = not_measured(cal00$comment)),
     mark = list(t = T_MARK,
                 s = S_grid[keep],
                 z = z_mark[keep]),

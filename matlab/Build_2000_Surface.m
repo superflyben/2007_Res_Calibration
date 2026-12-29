@@ -1,5 +1,8 @@
 function Build_2000_Surface(method)
-%Build the 2000 Juan de Fuca calibration surface and save it for the R scripts.
+%Build the 2000 Juan de Fuca calibration surface.
+%
+%Kept for reference: the R scripts now fit this surface themselves, in
+%2_Read_2000_Calibration_Data.R, and no longer read surfdat2000.mat.
 %
 %   Build_2000_Surface          % cubic (the default; see below)
 %   Build_2000_Surface('linear')

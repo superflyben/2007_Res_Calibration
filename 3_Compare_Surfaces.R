@@ -22,7 +22,7 @@ library(htmlwidgets)
 library(tidyverse)
 
 source("1_Read_Calibration_Data.R")        # 2007 surface, R interp::interp
-source("2_Read_2000_Calibration_Data.R")   # 2000 surface, Matlab griddata
+source("2_Read_2000_Calibration_Data.R")   # 2000 surface, spline + linear
 
 # Both surfaces are on the grid of record, laid out z[i, j] = f(T[i], S[j]).
 stopifnot(all.equal(T_grid, T_grid_00), all.equal(S_grid, S_grid_00))

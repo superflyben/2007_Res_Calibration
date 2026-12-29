@@ -1,6 +1,13 @@
 # 2000 Juan de Fuca calibration data
 
-Five isohaline runs from the 2000 Juan de Fuca bench calibration, 20 points total.
+Five isohalines from the bench calibration (9-10 December 2002) used for the 2000
+Juan de Fuca deployments, 20 points total. Fourteen are measurements. The other six
+(272 and 634 mmol/kg at 104, 200 and 299 deg C) were interpolated from surrounding
+data, as stated in the caption of Fig. 4 in the paper cited below.
+
+The same points are in `../calibration_data.csv`, which is the table to use. These
+files stay because `matlab/Build_2000_Surface.m` reads them.
+
 Columns are unlabelled in the original files:
 
 1. NaCl concentration, **mol/kg** (note: mol, not mmol -- multiply by 1000 to match
@@ -19,6 +26,6 @@ Source: the calibration behind
 Copied verbatim from `Udub/Modeling/3rdTSfit/`, where they are consumed by
 `TSfit3.m` via `readlarson.m`. `TSfit3.m` builds its surface by spline-interpolating
 each isohaline along temperature (`interpmmlarson.m`, 10000 points) and then gridding
-with `gridfit` at 200x200. This project deliberately does **not** reuse that surface:
-both calibrations are rebuilt from raw points with the same algorithm so that the
-comparison between them reflects the data rather than the fitting method.
+with `gridfit` at 200x200.
+This project rebuilds that surface with the same spline step but grids it with
+`griddata`; see `matlab/Build_2000_Surface.m`.

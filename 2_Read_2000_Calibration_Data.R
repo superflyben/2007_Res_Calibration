@@ -31,22 +31,13 @@ library(tidyverse)
 
 # Read in the measured points ---------------------------------------------
 
-# The five isohaline files, unlabelled, one per NaCl concentration.
-# Columns: NaCl (mol/kg), Temperature (deg C), Conductivity (1/V)
-iso_files <- list.files("data/2000_JdF", pattern = "^mm[0-9]+\\.csv$",
-                        full.names = TRUE)
-
-cal00 <- iso_files %>%
-    set_names(basename(.)) %>%
-    map_dfr(read_csv,
-            col_names = c("NaCl_mol_kg", "Temperature_C", "C"),
-            col_types = "ddd",
-            .id = "source_file")
-
-# Salt is stored in mol/kg here and mmol/kg in the 2007 data. Convert once, at
-# the point of ingest, so everything downstream is in mmol/kg.
-cal00 <- cal00 %>%
-    mutate(NaCl_mmol_kg = NaCl_mol_kg * 1000) %>%
+# Same table as the 2007 run, filtered by `source`. Matlab still builds its
+# surface from the original files in data/2000_JdF; the check further down stops
+# this script if the two ever disagree.
+cal00 <- read_csv("data/calibration_data.csv", col_types = "ddddccc") %>%
+    filter(source == "2000 JdF",
+           !str_starts(coalesce(comment, ""), "EXCLUDED")) %>%
+    rename(Temperature_C = temperature_C, C = conductivity) %>%
     arrange(NaCl_mmol_kg, Temperature_C)
 
 message(sprintf("2000 JdF: %d points, %d isohalines at %s mmol/kg",

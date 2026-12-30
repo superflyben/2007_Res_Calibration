@@ -42,6 +42,9 @@
   .out .val { font-size: 26px; font-variant-numeric: tabular-nums; }
   .out .lab { color: var(--muted); font-size: 12px; text-transform: uppercase;
               letter-spacing: 0.08em; font-family: ui-sans-serif, system-ui, sans-serif; }
+  button { font: inherit; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 6px;
+           background: #fff; color: var(--accent); cursor: pointer; }
+  button:disabled { opacity: 0.45; cursor: default; }
   .warn { color: #8a3324; font-size: 13px; margin-top: 8px; }
   table { border-collapse: collapse; font-size: 13.5px;
           font-family: ui-sans-serif, system-ui, sans-serif; }
@@ -56,8 +59,8 @@
 <div class="wrap">
 
 <h1>Resistivity probe calibration surfaces</h1>
-<p class="sub">Two independent laboratory calibrations of in-situ resistivity probes, and what
-one scale factor does and does not reconcile between them. Conductivity is the reciprocal of the
+<p class="sub">Laboratory calibrations of in-situ resistivity probes: how two of them compare, and
+how fluid samples put a field sensor onto any of them. Conductivity is the reciprocal of the
 probe's voltage channel; NaCl is in mmol/kg.</p>
 
 <div class="controls">
@@ -97,6 +100,29 @@ past it, because what happens there is a finding rather than a defect.</p>
 <div id="headline" style="margin-top:22px"></div>
 <div id="stats" style="margin-top:26px"></div>
 
+<h2>Scale factor from fluid samples</h2>
+<p class="note">Pick a calibration and a deployment. For each fluid sample, f is the conductivity
+the surface gives at the sensor's temperature and the sample's chloride, divided by what the sensor
+read. The deployment's factor is the mean.</p>
+<div class="controls" style="margin-top:16px">
+  <label>Calibration
+    <select id="sfCal" style="width:auto">
+      <option value="s07">2007 bench</option>
+      <option value="s00">2000 Juan de Fuca</option>
+      <option value="s16">2016 bench</option>
+    </select>
+  </label>
+  <label>Deployment <select id="sfDep" style="width:auto"></select></label>
+  <button id="sfUse" type="button">Use this factor below</button>
+</div>
+<div class="card">
+  <div id="psf" class="plot-wide"></div>
+</div>
+<p class="note" style="margin-top:10px">Grey diamonds are the samples at the conductivity the sensor
+read; green diamonds are the same samples after scaling. The closer the green ones sit to the
+surface, the better one factor fits every sample.</p>
+<div id="sfOut" style="margin-top:14px"></div>
+
 <h2>Conductivity to chloride</h2>
 <p class="note">Enter a measured temperature and conductivity. The scale factor is applied to the
 conductivity <em>before</em> the surface is inverted, as in the normalisation step of the
@@ -117,6 +143,7 @@ readings against discrete fluid samples, not from the comparison above.</p>
     <select id="inSurf">
       <option value="s07">2007</option>
       <option value="s00">2000</option>
+      <option value="s16">2016</option>
     </select>
   </label>
   <div class="out">
@@ -127,7 +154,7 @@ readings against discrete fluid samples, not from the comparison above.</p>
 <div id="convWarn" class="warn"></div>
 
 <h2>Method</h2>
-<p class="note">Both surfaces are fitted from one table of points,
+<p class="note">All three surfaces are fitted from one table of points,
 <a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/data/calibration_data.csv">calibration_data.csv</a>
 (<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/data/README.md">column guide</a>).</p>
 <p class="note"><strong>2007</strong>
@@ -139,7 +166,15 @@ each of the five salt concentrations, then straight lines join neighbouring conc
 spline is needed because conductivity plateaus near 300&nbsp;°C and falls away sharply above
 350&nbsp;°C, and only four temperatures were sampled; straight lines there underestimate
 conductivity by 12–28%.</p>
-<p class="note">Neither surface extends beyond its own points. Filled markers are measurements.
+<p class="note"><strong>2016</strong>
+(<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/2b_Read_2016_Calibration_Data.R">code</a>): every combination of nine temperatures and
+six salt concentrations was measured, so straight lines simply join neighbouring readings. The data
+is used as measured, including the 290&nbsp;°C readings, which are higher than those on either
+side.</p>
+<p class="note"><strong>Scale factors</strong>
+(<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/4_Scale_Factor.R">code</a>) come from the paired samples in
+<a href="https://github.com/superflyben/2007_Res_Calibration/blob/master/data/field_samples.csv">field_samples.csv</a>.</p>
+<p class="note">No surface extends beyond its own points. Filled markers are measurements.
 Open markers are points used in the fit but not measured directly: six in the 2000 set
 interpolated from surrounding data, five in the 2007 set corrected from a higher pressure, and one
 in the 2007 set reconstructed to replace a bad reading.</p>
@@ -188,7 +223,7 @@ const HAVE_PLOTLY = typeof Plotly !== "undefined";
 document.getElementById("fval").textContent = DATA.f.toFixed(4);
 
 if (!HAVE_PLOTLY) {
-  ["p07", "p00", "pdev"].forEach(id => {
+  ["p07", "p00", "pdev", "psf"].forEach(id => {
     const el = document.getElementById(id);
     el.style.height = "auto";
     el.innerHTML = "<p class='warn' style='margin:18px 0'>The three-dimensional " +
@@ -368,6 +403,83 @@ function recompute() {
 ["inT", "inC", "inF", "inSurf"].forEach(id =>
   document.getElementById(id).addEventListener("input", recompute));
 recompute();
+
+// --- scale factor from fluid samples ---------------------------------------
+// The factors are computed in R (4_Scale_Factor.R); this only displays them.
+const VENT = {bastille: "Bastille", cannaport: "Cannaport", grotto1: "Grotto #1",
+  grotto2: "Grotto #2", mq1: "Milli-Q #1", mq2: "Milli-Q #2", sully1: "Sully #1",
+  sully2: "Sully #2", "s&m": "S&M", bio9prime: "Bio9 Prime (9°N, 2004)"};
+const SF_COLORS = {s07: "YlGnBu", s00: "YlOrBr", s16: "Viridis"};
+const sfCal = document.getElementById("sfCal"), sfDep = document.getElementById("sfDep");
+[...new Set(DATA.samples.map(r => r.dep))].forEach(d => sfDep.add(new Option(VENT[d] || d, d)));
+
+function sfRows() {
+  return DATA.samples.filter(r => r.cal === sfCal.value && r.dep === sfDep.value);
+}
+function sfShow() {
+  const rows = sfRows(), surf = DATA[sfCal.value], fm = rows[0].fmean;
+  const ok = Number.isFinite(fm), num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : "—";
+  document.getElementById("sfUse").disabled = !ok;
+  let h = "<table><tr><th>Sample</th><th>T (°C)</th><th>sensor (1/V)</th><th>f</th>" +
+          "<th>measured Cl</th><th>calculated Cl</th></tr>";
+  rows.forEach(r => {
+    h += `<tr><td>${r.label}</td><td>${r.t.toFixed(1)}</td><td>${r.c.toFixed(3)}</td>` +
+         `<td>${num(r.f, 4)}</td><td>${r.s.toFixed(0)}</td><td>${num(r.scalc, 0)}</td></tr>`;
+  });
+  h += "</table><p class='note' style='margin-top:12px'>";
+  if (ok) {
+    h += `<strong>f = ${fm.toFixed(4)}</strong>` + (rows.length > 1
+      ? `, the mean of ${rows.length} samples. They differ by ${rows[0].frange.toFixed(4)} ` +
+        `(${(100 * rows[0].frange / fm).toFixed(1)}%).`
+      : ", from a single sample, so there is no check on its spread.");
+    if (sfDep.value === "bio9prime") {
+      h += " This one is sensitive to how the surface is fitted, because conductivity falls " +
+           "steeply near 389 °C and the nearby 395.5 °C points were calculated rather than " +
+           "measured: earlier fits of the same data gave 0.912 and 0.981.";
+    }
+  } else {
+    const ts = surf.t;
+    h += `<span class='warn'>No factor: a sample falls outside this calibration, which covers ` +
+         `${ts[0].toFixed(0)}–${ts[ts.length - 1].toFixed(0)} °C.</span>`;
+  }
+  document.getElementById("sfOut").innerHTML = h + "</p>";
+  if (!HAVE_PLOTLY) return;
+  const pts = (c, color, name) => ({type: "scatter3d", mode: "markers", name: name,
+    x: rows.map(r => r.t), y: rows.map(r => r.s), z: c,
+    marker: {size: 6, color: color, symbol: "diamond"},
+    hovertemplate: "%{x:.1f} °C<br>%{y:.0f} mmol/kg<br>%{z:.3f} 1/V<extra>" + name + "</extra>"});
+  const traces = [Object.assign(surfaceTrace(surf, SF_COLORS[sfCal.value]), {opacity: 0.8}),
+    pointTrace(DATA["p" + sfCal.value.slice(1)]),
+    pts(rows.map(r => r.c), "#6b655c", "sensor reading")];
+  if (ok) traces.push(pts(rows.map(r => r.c * fm), "#1f7a3d", "after scaling"));
+  Plotly.react("psf", traces,
+    Object.assign({}, BASE, {scene: JSON.parse(JSON.stringify(SCENE)), showlegend: false}),
+    {displayModeBar: false, responsive: true});
+}
+[sfCal, sfDep].forEach(el => el.addEventListener("input", sfShow));
+
+// A factor belongs to the surface it was computed on, so the converter takes both
+// together, and changing its surface afterwards puts the factor back to 1.
+let sfApplied = false;
+document.getElementById("sfUse").addEventListener("click", () => {
+  document.getElementById("inSurf").value = sfCal.value;
+  document.getElementById("inF").value = sfRows()[0].fmean.toFixed(4);
+  document.getElementById("inT").value = sfRows()[0].t;
+  document.getElementById("inC").value = sfRows()[0].c;
+  sfApplied = true;
+  recompute();
+  document.getElementById("inT").scrollIntoView({behavior: "smooth", block: "center"});
+});
+document.getElementById("inF").addEventListener("input", () => { sfApplied = false; });
+document.getElementById("inSurf").addEventListener("input", () => {
+  if (!sfApplied) return;
+  sfApplied = false;
+  document.getElementById("inF").value = 1;
+  recompute();
+  document.getElementById("convWarn").textContent =
+    "The scale factor was computed for a different surface, so it has been reset to 1.";
+});
+sfShow();
 </script>
 </div>
 </body>

@@ -20,6 +20,7 @@ library(tidyverse)
 
 if (!exists("cal07_no_dup")) source("1_Read_Calibration_Data.R")
 if (!exists("fit_2000")) source("2_Read_2000_Calibration_Data.R")
+if (!exists("conductivity_2016")) source("2b_Read_2016_Calibration_Data.R")
 
 # Surfaces ----------------------------------------------------------------
 
@@ -38,7 +39,11 @@ surfaces <- list(
         conductivity = function(T, S) {
             map2_dbl(T, S, function(t, s) fit_2000(t, s)[1, 1])
         },
-        salt_range = range(cal00$NaCl_mmol_kg))
+        salt_range = range(cal00$NaCl_mmol_kg)),
+    `2016 bench` = list(
+        name = "2016 bench",
+        conductivity = conductivity_2016,
+        salt_range = range(cal16$NaCl_mmol_kg))
 )
 
 # Functions ---------------------------------------------------------------
@@ -56,7 +61,8 @@ salt_from_conductivity <- function(T, C, cal) {
 }
 
 # One row per sample, with its own f, the deployment mean, and the chloride the
-# scaled sensor reading converts back to.
+# scaled sensor reading converts back to. All NA when any of the samples is outside
+# the surface: a mean over the rest would be a different quantity.
 scale_factor <- function(samples, cal) {
     samples %>%
         filter(!str_starts(coalesce(comment, ""), "EXCLUDED")) %>%

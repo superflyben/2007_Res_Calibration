@@ -16,6 +16,7 @@ library(interp)
 library(tidyverse)
 
 source("3_Compare_Surfaces.R")   # which sources scripts 1 and 2
+source("4_Scale_Factor.R")       # which sources script 2b
 
 # Display surfaces --------------------------------------------------------
 
@@ -122,12 +123,27 @@ not_measured <- function(comment) {
     str_detect(coalesce(comment, ""), "^(CALCULATED|reconstructed)")
 }
 
+# Fluid samples and scale factors -----------------------------------------
+
+# Computed in script 4 and passed through, so the page never fits or computes a
+# factor itself. Keyed the way the page names its surfaces.
+surface_key <- c(`2007 bench` = "s07", `2000 JdF` = "s00", `2016 bench` = "s16")
+samples_payload <- scale_factors %>%
+    transmute(cal = surface_key[surface], dep = deployment,
+              label = str_remove(comment, "[;,].*"),
+              t = sensor_temperature_C, s = chloride_mmol_kg, c = sensor_conductivity,
+              f, fmean = f_mean, frange = f_range, scalc = chloride_calc)
+stopifnot(!anyNA(samples_payload$cal))
+
 # Assemble ----------------------------------------------------------------
 
 payload <- list(
     f = f,
     s07 = surface_payload(fine07$x, fine07$y, fine07$z),
     s00 = surface_payload(T_nat_00[i_sub], S_nat_00[j_sub], z00_nat[i_sub, j_sub]),
+    # the measured grid itself: the page interpolates linearly between nodes, which
+    # is exactly the 2016 fit
+    s16 = surface_payload(T_16, S_16, z16),
     dev = surface_payload(T_grid, S_grid, deviation_pct),
     p07 = list(t = cal07_no_dup$Temperature_C,
                s = cal07_no_dup$NaCl_mmol_kg,
@@ -137,6 +153,11 @@ payload <- list(
                s = cal00$NaCl_mmol_kg,
                c = cal00$C,
                derived = not_measured(cal00$comment)),
+    p16 = list(t = cal16$Temperature_C,
+               s = cal16$NaCl_mmol_kg,
+               c = cal16$C,
+               derived = not_measured(cal16$comment)),
+    samples = samples_payload,
     mark = list(t = T_MARK,
                 s = S_grid[keep],
                 z = z_mark[keep]),

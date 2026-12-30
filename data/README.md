@@ -25,8 +25,8 @@ The calibrations:
   itself was done on 9-10 December 2002.
 - **2007 bench**: 19 April 2007, Physics '07 Sensor #1.
 - **2016 bench**: 54 points on a different sensor, from a summary workbook. The
-  exact date and the sensor's identity are not recorded there. No surface is fitted
-  to it yet.
+  exact date and the sensor's identity are not recorded there. Used as
+  measured.
 
 Conductivities from different calibrations are not directly comparable, because
 sensors and electronics differ. That is what the scale factor corrects.

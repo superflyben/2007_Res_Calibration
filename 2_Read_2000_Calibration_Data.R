@@ -63,6 +63,7 @@ fit_2000 <- function(T_out, S_out) {
         C[T_out < min(d$Temperature_C) | T_out > max(d$Temperature_C)] <- NA
         C
     })
+    C_along_T <- matrix(C_along_T, nrow = length(T_out))   # a single T gives a vector
     z <- matrix(NA_real_, length(T_out), length(S_out))
     for (i in seq_along(T_out)) {
         ok <- is.finite(C_along_T[i, ])

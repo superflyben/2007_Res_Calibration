@@ -1,0 +1,29 @@
+deployment,sample_time,chloride_mmol_kg,sensor_temperature_C,sensor_conductivity,source,comment
+bastille,2000,392.6,376.1,1.372,"Calibrate.xls, Scale Factor sheet",sample 10.1
+bastille,2000,379.4,376.1,1.372,"Calibrate.xls, Scale Factor sheet",sample 10.2
+bastille,2000,379.0,,,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 78.1, sensor voltage off scale"
+cannaport,2000,329.2,361.2,3.509,"Calibrate.xls, Scale Factor sheet",sample 13.1
+cannaport,2000,325.1,361.2,3.509,"Calibrate.xls, Scale Factor sheet",sample 13.2
+cannaport,2000,339.3,362.7,3.623,"Calibrate.xls, Scale Factor sheet",sample 25.1
+grotto1,2000,461.7,359.8,4.975,"Larson et al. 2007 GCA Table 1; Calibrate.xls, Scale Factor sheet","sample 15.1, pre-deployment"
+grotto1,2000,453.6,359.8,4.975,"Larson et al. 2007 GCA Table 1; Calibrate.xls, Scale Factor sheet","sample 15.2, pre-deployment"
+grotto1,2000,444.2,358.8,4.902,"Larson et al. 2007 GCA Table 1; Calibrate.xls, Scale Factor sheet","sample 36.1, post-recovery"
+grotto2,2000,442.3,363.1,8.333,"Calibrate.xls, Scale Factor sheet",sample 108.1
+grotto2,2000,468.4,363.6,8.696,"Calibrate.xls, Scale Factor sheet",sample 131.1
+mq1,2000,349.6,363.9,2.105,"Larson et al. 2007 GCA Table 1; Calibrate.xls, Scale Factor sheet","sample 12.1, pre-deployment"
+mq1,2000,343.5,363.9,2.105,"Larson et al. 2007 GCA Table 1; Calibrate.xls, Scale Factor sheet","sample 12.2, pre-deployment"
+mq2,2000,357.5,368.0,2.123,"Larson et al. 2007 GCA Table 1; Calibrate.xls, Scale Factor sheet","sample 76.1, pre-deployment"
+mq2,2000,383.6,359.8,2.404,"Larson et al. 2007 GCA Table 1; Calibrate.xls, Scale Factor sheet","sample 132.1, post-recovery"
+sully1,2000,300.4,368.3,1.698,"Calibrate.xls, Scale Factor sheet",sample 6.1/7.1
+sully1,2000,316.8,368.3,1.698,"Calibrate.xls, Scale Factor sheet",sample 6.2/7.2
+sully1,2000,309.2,369.4,1.626,"Calibrate.xls, Scale Factor sheet",sample 26.1
+sully2,2000,302.8,371.3,1.546,"Calibrate.xls, Scale Factor sheet","sample 38.1, pre-deployment"
+sully2,2000,344.2,371.1,1.326,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 124.1, later sample; the published factor uses the pre-deployment sample only"
+sully2,2000,366.8,371.1,1.326,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 124.2, later sample; the published factor uses the pre-deployment sample only"
+sully2,2000,347.1,371.1,1.326,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 124.3, later sample; the published factor uses the pre-deployment sample only"
+sully2,2000,342.1,371.1,1.326,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 124.4, later sample; the published factor uses the pre-deployment sample only"
+s&m,2000,469.0,368.5,6.41,"Calibrate.xls, Scale Factor sheet",sample 35.1
+puffer,2000,403.0,369.7,,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 39.1, no sensor conductivity"
+puffer,2000,438.0,373.3,,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 114.1, no sensor conductivity"
+puffer,2000,430.0,373.3,,"Calibrate.xls, Scale Factor sheet","EXCLUDED: sample 114.2, no sensor conductivity"
+bio9prime,2004-11-23 16:53,261,389.072,0.338433,9North Calibration/2007/scalefactor.m,average of samples; sensor averaged 16:53-16:59 and corrected to bench gain (x 1.588/5.895); temperature = 0.9931 T + 1.8955

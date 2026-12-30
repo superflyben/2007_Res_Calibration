@@ -24,6 +24,24 @@ The calibrations:
   Larson, Olson and Lilley (2007), doi:10.1016/j.gca.2007.02.013. The bench run
   itself was done on 9-10 December 2002.
 - **2007 bench**: 19 April 2007, Physics '07 Sensor #1.
+- **2016 bench**: 54 points on a different sensor, from a summary workbook. The
+  exact date and the sensor's identity are not recorded there. No surface is fitted
+  to it yet.
 
 Conductivities from different calibrations are not directly comparable, because
 sensors and electronics differ. That is what the scale factor corrects.
+
+# Field samples
+
+`field_samples.csv` pairs fluid samples from vents with what the sensor read at the
+time. `4_Scale_Factor.R` uses it to compute each deployment's scale factor.
+
+| Column | Meaning |
+|---|---|
+| `deployment` | vent and deployment number |
+| `sample_time` | when the sample was taken, as precisely as is known |
+| `chloride_mmol_kg` | chloride measured in the sample, corrected to zero Mg for the 2000 samples |
+| `sensor_temperature_C` | calibrated sensor temperature |
+| `sensor_conductivity` | 1/V, before any scale factor |
+| `source` | where the values came from |
+| `comment` | sample number and notes; EXCLUDED means not used for the factor |

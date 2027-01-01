@@ -50,7 +50,7 @@ conductivity in 1/V.
 | Static web page | Done: surfaces, comparison, scale factors, single-reading converter |
 | Converting a whole sensor record | Not started |
 | Test dataset: BARS at Grotto, 2013-14 | Chosen and located; archived result reproduced; file not prepared |
-| Field data for the 2000 deployments | Processed records located for 9 deployments; not prepared |
+| Field data for the 2000 deployments | Processed records located for 10 deployments, 9 with a usable scale factor (not Puffer); not prepared |
 | Bio9 Prime 2004 | Held until the paper; not part of the first release |
 | Automated checks | Not started |
 | Shiny app | Not started |

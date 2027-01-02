@@ -1,168 +1,209 @@
-# Project brief
+# Project specification
 
-Read this first when coming back to the project. Update "Where things stand" and
-"Next steps" at the end of each working session.
+Read this first when coming back to the project. It says what we are building, what we
+are leaving out, and how we know each part is done. If the code and this file disagree,
+fix one of them before going on.
 
-*Last updated: 2027-01-01*
+*Status: approved 2027-01-01*
 
-## Goal
+## Purpose
 
-A small public app that shares three things:
+One public home for the data and code from 26 years of work with BARS (Benthic and
+Resistivity Sensors) at seafloor hydrothermal vents. It includes an app that shares:
 
 1. the calibration data,
 2. the field data for all available sensor deployments,
-3. an easy way to convert in-situ temperature and conductivity from seafloor
-   hydrothermal vents into chloride concentration.
-
-It is a demonstration of the process with real data, not a paper. Simplify at every
-opportunity.
+3. an easy way to convert temperature and conductivity into chloride concentration.
 
 **Finished means:** someone can open the app, select 1 of the 3 calibration surfaces,
 pick an example deployment or upload their own record, get a scale factor from fluid
 samples collected before, during or after the deployment of the sensor that collected
 the data to be converted, and download the record converted to chloride.
 
-**After the app is finished and hosted:** publish the 2007 calibration surface and the
-Bio9 Prime field data in a short paper, limited to the calibration and the data.
+## Current step
 
-## How the calibration works
-
-1. **Calibration surface.** Laboratory measurements link temperature, salinity and
-   conductivity. There are three: 2000 JdF, 2007 bench and 2016 bench.
-2. **Scale factor.** Electrodes differ between sensors, so a fluid sample of known
-   chloride gives one multiplier, *f*, that puts a sensor onto a surface:
-   `f = C_surface(sensor temperature, sample chloride) / C_sensor`
-   (Larson et al. 2007, GCA, Eq. 2). *f* is only valid for the surface it was
-   computed from. Any constant electronics gain is absorbed into it.
-3. **Conversion.** Multiply each conductivity by *f*, then read chloride off the
-   surface at the measured temperature.
-
-Units: NaCl and chloride in mmol/kg, temperature in deg C, pressure in kgf/cm2,
-conductivity in 1/V.
-
-## Where things stand
-
-| Piece | Status |
+| Step | Status |
 |---|---|
-| Calibration data in one table | Done |
-| Surfaces fitted in R | Done, all three |
-| Scale factors from fluid samples | Done |
-| Static web page | Done: surfaces, comparison, scale factors, single-reading converter |
-| Converting a whole sensor record | Not started |
-| Test dataset: BARS at Grotto, 2013-14 | Chosen and located; archived result reproduced; file not prepared |
-| Field data for the 2000 deployments | Processed records located for 10 deployments, 9 with a usable scale factor (not Puffer); not prepared |
-| Bio9 Prime 2004 | Held until the paper; not part of the first release |
-| Automated checks | Not started |
-| Shiny app | Not started |
+| 1. Rename and move the repository | Done |
+| 2. Write this specification | Done |
+| 3. Reorganize the repository | **Next** |
+| 4a. Calibration data page | Not started |
+| 4b. Field data page | Not started |
+| 4c. Convert page | Not started |
+| 4d. Publish on Posit Connect Cloud | Not started |
+| 5. Add the remaining data | Not started |
+| 6. Short paper: 2007 surface and Bio9 Prime data | After the app is hosted |
 
-## Next steps
+**How we work:** one step at a time, each approved before the next starts. New ideas go
+in "Later", not into the current step.
 
-1. Prepare the BARS record and its two fluid samples as clean input files in `data/`,
-   and document how they were made.
-2. Move the calculations into one set of R functions, used by both the scripts and
-   the app, and convert the BARS record with them on all three surfaces.
-3. Add the automated checks listed below.
-4. Build the Shiny app around those functions and publish it on Posit Connect Cloud.
-5. Add the records from the 2000 deployments.
-6. Write the short paper on the 2007 surface and Bio9 Prime, and add the Bio9 Prime
-   record to the app.
+## Words we use
 
-## Test dataset: BARS at Grotto
+These names are used everywhere: page text, file names and code.
 
-Grotto mound, Main Endeavour Field, Juan de Fuca Ridge, recorded by Ocean Networks
-Canada (ONC) from 18 June 2013 to 25 September 2014, every 20 seconds (2.0 million
-rows). Published in Xu, Larson, Bemis and Lilley (2017), G-cubed 18, 75-92,
-doi:10.1002/2016GC006537. It was presented at EGU in 2015.
+| Name | Meaning |
+|---|---|
+| **BARS** | The sensor package, in any version. Every deployment used one, so it never names a deployment |
+| **Deployment** | One period with a sensor in one vent, named by vent and dates: "Grotto, June 2013 to September 2014" |
+| **Lab points** | Conductivity measured in the lab at known temperature and salinity |
+| **Calibration surface** | The fit through one set of lab points: 2000, 2007 or 2016 |
+| **Sensor record** | Temperature and conductivity over time from one deployment |
+| **Fluid sample** | Water collected at the vent, with its chloride concentration |
+| **Scale factor** | The one number that puts a field sensor onto a surface |
+| **Converted chloride** | The result |
 
-- Temperatures run 319-341 C and already carry ONC's thermocouple-junction correction.
-  Apply no further correction.
-- Conductivity is 1 / (moderate-gain resistivity channel, "Rx1").
-- The paper uses June 2013 to January 2014: hourly averages in Figure 4a and a 3-day
-  tidal window, 9-12 October 2013, in Figure 4b. The full record comes from ONC.
-- Convert to chloride first, then average. Averaging conductivity across a spike and
-  then converting gives a wrong chloride.
+Lab points, fluid samples and sensor records each keep one color and marker throughout.
 
-| Sample | Chloride (mmol/kg) | Sensor T (C) | Sensor conductivity (1/V) | *f*, published method | *f*, 2007 | *f*, 2000 | *f*, 2016 |
-|---|---|---|---|---|---|---|---|
-| 18 June 2013, before deployment | 497.5 | 332.7 | 1.412 | 1.401 | 1.351 | 3.499 | 1.271 |
-| 18 May 2014, during deployment | 435.6 | 335.6 | 1.514 | 1.160 | 1.119 | 2.825 | 1.049 |
-| Mean | | | | 1.280 | 1.235 | 3.162 | 1.160 |
+## The app
 
-"Published method" is the MATLAB cubic surface; the others are the current R fits.
-The 2014 chloride was calculated from sodium, not measured.
+Three pages and an About page. Lab data and field data meet only on the Convert page.
 
-## Open questions
+### Page 1. Calibration data: what was measured in the lab?
 
-- **How to apply two samples that disagree:** the 2013 and 2014 factors differ by about
-  19% of their mean. Sensor drift is the most likely reason. Proposed: default to the
-  mean, as published, show the spread as a band, and let people pick one sample or a
-  factor interpolated in time between samples. Interpolating assumes steady drift.
-- **How much of the BARS record to include:** proposed are hourly chloride for the whole
-  record, plus the 20-second data for 9-12 October 2013, the late March 2014 chloride
-  spikes, and the two periods paired with fluid samples.
-- **Static page:** keep it or retire it once the Shiny app covers the same ground?
+- Choose one surface. See it in 3D with its lab points.
+- Points used in the fit but not measured directly look different from measured ones.
+- A short note: date, temperature and salinity range, how it was fitted.
+- Download the lab points.
+- **Not here:** fluid samples, sensor records, scale factors, comparing surfaces.
+- **Done when:** all three surfaces display, and each download matches
+  `data/calibration_data.csv`.
+
+### Page 2. Field data: what was measured at the vents?
+
+- Choose a deployment. See temperature and conductivity over time, as two stacked plots.
+- Fluid samples are marked at their collection time and listed in a table.
+- Choose a close-up, where one exists.
+- A short note: vent, dates, source, citation, link to the full record.
+- Download the sensor record and the fluid samples.
+- **Not here:** chloride from the sensor, surfaces, scale factors.
+- **Done when:** both first deployments (Grotto 2000 and Grotto 2013-14) display from the
+  same file format, with no code written for either one.
+
+### Page 3. Convert: what was the chloride?
+
+Four choices, in order, each visible on the page:
+
+1. **Record:** a deployment, or an uploaded CSV.
+2. **Surface:** 2000, 2007 or 2016. The page says how much of the record it covers.
+3. **Scale factor:** mean of the samples (default), one sample, or your own number. For
+   an uploaded record, type in each sample's chloride, sensor temperature and sensor
+   conductivity.
+4. **Result:** chloride over time with the fluid samples marked, and a shaded band
+   showing the spread between samples. Download it.
+
+- The download includes the surface and scale factor used.
+- Readings outside the surface stay blank and are counted, never extrapolated.
+- **Done when:** the checks below pass, and someone who has not seen the app can convert
+  a record without help.
+
+### About page
+
+How the method works, how each surface was fitted, citations, and a link to this
+repository.
+
+## Data files
+
+| File | One row is | Columns |
+|---|---|---|
+| `data/calibration_data.csv` | a lab point | as now |
+| `data/field_samples.csv` | a fluid sample paired with a sensor reading | as now |
+| `data/deployments.csv` | a deployment | deployment, vent, start, end, interval, source, citation, full_record_url |
+| `data/records/<deployment>.csv` | a sensor reading | time (UTC), temperature_C, conductivity (1/V, no scale factor) |
+
+- Uploads use the same columns as a record. `time` is optional.
+- `<deployment>` is the vent and start month, such as `grotto_2013-06`. The old codes in
+  `field_samples.csv` (`grotto1`, `mq2` and so on) change to this form in step 3, with
+  the old code kept in the comment.
+- Corrections specific to one instrument are made before a record gets here, by a script
+  in `data-raw/`.
+- Close-ups are extra record files named `<deployment>_<name>.csv`.
+- Files too large for GitHub go in a public Dropbox folder, linked from
+  `deployments.csv`.
+
+### First two deployments
+
+**Grotto, June 2013 to September 2014** (`grotto_2013-06`)**.** Recorded by Ocean Networks Canada (ONC)
+every 20 seconds, 2.0 million rows. Published in Xu, Larson, Bemis and Lilley (2017),
+G-cubed 18, 75-92, doi:10.1002/2016GC006537.
+- Include hourly medians of the whole record. Medians, because averaging conductivity
+  across a spike and then converting gives a wrong chloride.
+- Close-ups at 20 seconds: 9-12 October 2013 (tides, as in the paper's Figure 4b) and
+  the late March 2014 chloride spikes.
+- Link to ONC for the full record.
+- Temperatures already carry ONC's correction. Apply no other.
+
+**Grotto, June 2000** (`grotto_2000-06`, formerly `grotto1`)**.** 7,045 readings over 10 days. Same hydrothermal mound, different sensor.
+Published in Larson, Olson and Lilley (2007), doi:10.1016/j.gca.2007.02.013.
+- The surviving file has conductivity already multiplied by 0.7723. Divide it back out.
+- Too hot (358-360 C) for the 2016 surface, so it also tests that message.
+
+## Repository layout
+
+```
+app.R          starts the app
+R/             calculations, plus one file per page
+data/          the files above
+data-raw/      scripts that make them from the original archives
+tests/         the checks below
+archive/       old R scripts, MATLAB, static page, sensor comparison
+```
+
+MATLAB scripts are copied into `archive/matlab/`, never moved, with a README giving each
+one's original path and purpose. All calculations live once, in `R/`.
+
+## Checks
+
+- The three surfaces give the same values after the reorganization as before it.
+- Lab points convert back to their own salinity.
+- Readings outside a surface return blank.
+- Scale factors match:
+
+  | Deployment | 2007 | 2000 | 2016 |
+  |---|---|---|---|
+  | Grotto 2013-14, 2013 sample | 1.3506 | 3.4988 | 1.2711 |
+  | Grotto 2013-14, 2014 sample | 1.1190 | 2.8246 | 1.0491 |
+  | Grotto 2013-14, mean | 1.2348 | 3.1617 | 1.1601 |
+  | Grotto June 2000, mean | 0.3084 | 0.7738 | outside |
+
+- Grotto 2013-14 on the 2007 surface matches the published chloride: RMS within 5 mmol/kg, largest
+  difference within 10. A trial on 994 readings gave 3.0 and 8.0.
+- Grotto June 2000 on the 2000 surface matches its published chloride. Limit to be set when it is
+  first run.
+
+## Known limits
+
+- **Coverage.** 2007: 202-395.5 C, 100-1500 mmol/kg. 2000: 104-382 C, 54-634. 2016:
+  100-350 C, 100-1000. A few spikes in the Grotto
+  2013-14 record go past the 2000 and 2016 limits.
+- **A scale factor belongs to one surface and one fit.** Grotto 2013-14 gives 1.280 on the
+  original MATLAB surface and 1.235 on the R fit of the same lab points.
+- **The two Grotto 2013-14 samples disagree by about 19%,** most likely from sensor drift. That
+  moves absolute chloride by roughly 10% either way. The 2014 chloride was calculated
+  from sodium, not measured.
+- **Surface choice changes variability.** Over 9-12 October 2013 the chloride range is
+  1.40 mmol/kg on 2007, 1.25 on 2016 and 1.05 on 2000.
+
+## Later
+
+- A fourth page comparing the calibration surfaces.
+- A scale factor that changes over time, to account for sensor drift.
+- The other 2000 deployments (step 5), then Bio9 Prime once its paper is ready. Bio9
+  Prime uses the linear temperature correction `T * 0.9931 + 1.8955`.
+- A permanent data archive with a DOI, since Dropbox links can break.
 
 ## Decisions
 
 | Date | Decision | Why |
 |---|---|---|
-| 2027-01-01 | BARS at Grotto is the test dataset | First publicly available dataset put through the calibration. It is the real use case, it has two fluid samples, and nearly all of it falls inside all three surfaces |
-| 2027-01-01 | Include only portions of the BARS record, citing ONC as the source of the full record | It is already public there, and 2 million rows are too many for the app |
-| 2027-01-01 | Bio9 Prime waits until the app is hosted, then is published in a short paper with the 2007 surface | The field data are not yet published |
-| 2027-01-01 | When Bio9 Prime is added, publish it already cleaned, with the linear temperature correction `T * 0.9931 + 1.8955` | Its fixes are specific to that instrument, and the archived result uses the linear correction |
-| 2027-01-01 | Host on Posit Connect Cloud, free plan | The repository is already public, which that plan needs |
-| 2027-01-01 | Keep project structure in this file, not in spec-kit | The project is small and has one developer. Reconsider if others join or several large features are planned |
-| 2026-12-29 | Build the app in R Shiny, not as a static page | Keeps the calculations in R, with no second version in JavaScript |
-| 2026-12-29 | One table for all calibrations, one for fluid samples | Simplest structure that works |
-| 2026-12-29 | Fit all surfaces in R from the published table | Anyone can rebuild them without MATLAB |
-| 2026-09-14 | Each surface uses the fit its own data warrants | The datasets are sampled differently, so one shared method would bias the comparison |
+| 2027-01-01 | Three pages: Calibration data, Field data, Convert | Each answers one question, and data types stay separate |
+| 2027-01-01 | The surface comparison is not in the first version | It is research, not sharing or converting data |
+| 2027-01-01 | Deployments are named by vent and dates; BARS means only the sensor package | Every deployment used a version of BARS |
+| 2027-01-01 | Repository renamed `bars_calibration` and moved out of Dropbox | It covers more than the 2007 calibration |
+| 2027-01-01 | Grotto 2013-14 is the test record; Bio9 Prime waits for its paper | Grotto 2013-14 is public and published; Bio9 Prime is not yet published |
+| 2027-01-01 | Include portions of the Grotto 2013-14 record and cite ONC for the rest | It is already public there and too large for the app |
+| 2027-01-01 | Large files go in a public Dropbox folder | GitHub is not suited to them |
+| 2027-01-01 | Posit Connect Cloud, free plan | It needs a public repository, which this is |
+| 2026-12-29 | R Shiny rather than a static page | Calculations stay in R only |
+| 2026-12-29 | One table for lab points, one for fluid samples | Simplest structure that works |
+| 2026-09-14 | Each surface uses the fit its own data warrants | The lab runs were sampled differently |
 | 2026-09-14 | Linear interpolation for the 2007 surface | Cubic overshoots on data this sparse |
-
-## Known limits
-
-- **Surface coverage.** 2007 spans 202-395.5 C and 100-1500 mmol/kg; 2000 spans
-  104-382 C and 54-634; 2016 spans 100-350 C and 100-1000. Readings outside a surface
-  return nothing and are not extrapolated. BARS fits all three
-  except for brief chloride spikes: of 2.0 million published values, 1,225 are above
-  the 2000 limit of 634 and 223 above the 2016 limit of 1000. Bio9 Prime can only
-  use 2007.
-- **_f_ depends on the fit.** Each factor is right only with its own surface. BARS gives
-  1.280 on the MATLAB cubic surface and 1.235 on the R linear fit of the same data.
-- **Absolute values and variability are different questions.** For BARS the choice of *f*
-  moves chloride by roughly 10% either way. Variability often matters more, and there
-  the surface counts: over 9-12 October 2013 the chloride range (5th to 95th percentile
-  of 15-minute means) is 1.40 mmol/kg on the 2007 surface, 1.25 on 2016 and 1.05 on
-  2000. The effect depends on which part of the surface the data fall on.
-- **Hottest part of the 2007 surface.** The 395.5 C points were corrected from a
-  higher pressure, not measured directly. This matters for Bio9 Prime, not for BARS.
-- **Comparing sensors.** One factor brings the 2000 surface onto the 2007 one to about
-  7% RMS, with a small drift with salinity that is not explained.
-
-## Automated checks to build
-
-- Scale factors match known values: the BARS table above, and for example mq1 0.5256 on
-  the 2007 surface and 1.3813 on the 2000 surface.
-- Measured calibration points convert back to their own salinity.
-- Readings outside a surface return `NA`.
-- The converted BARS record matches the published one. In a trial on 994 points spread
-  over the record, every point converted on all three surfaces. Differences from the
-  published chloride, in mmol/kg:
-
-  | Surface | Median | RMS | Largest |
-  |---|---|---|---|
-  | 2007 | -0.2 | 3.0 | 8.0 |
-  | 2000 | -3.2 | 5.7 | 14.4 |
-  | 2016 | -0.1 | 3.9 | 15.0 |
-
-## Where to find things
-
-| File | Purpose |
-|---|---|
-| `data/` | Calibration points and fluid samples; see `data/README.md` |
-| `1_`, `2_`, `2b_Read_*.R` | Read each calibration and fit its surface |
-| `3_Compare_Surfaces.R` | Compare the 2000 and 2007 surfaces |
-| `4_Scale_Factor.R` | Scale factors, and conductivity to chloride |
-| `5_Build_App.R`, `app/` | Build the static page |
-| `matlab/` | Earlier MATLAB build of the 2000 surface, kept for reference |
-
-To rebuild everything, run `5_Build_App.R` from the repository root.

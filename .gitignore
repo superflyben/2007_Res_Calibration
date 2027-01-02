@@ -13,3 +13,6 @@ documents/
 
 # the vendored plotly copy used to build the standalone page
 app/.plotly_cache/
+
+# workspace file
+*.code-workspace
